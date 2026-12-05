@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="sealBg" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#A82020" />
+      <stop offset="55%" stop-color="#8E1616" />
+      <stop offset="100%" stop-color="#4A0404" />
+    </radialGradient>
+    <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E29C" />
+      <stop offset="50%" stop-color="#C59B27" />
+      <stop offset="100%" stop-color="#8A6414" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#4A0404" />
+  <circle cx="64" cy="64" r="48" fill="url(#sealBg)" stroke="url(#goldRim)" stroke-width="5" />
+  <circle cx="64" cy="64" r="38" fill="none" stroke="#F6E29C" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="3 3" />
+  <text x="64" y="72" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="30" fill="#F6E29C" letter-spacing="1">S&amp;R</text>
+</svg>

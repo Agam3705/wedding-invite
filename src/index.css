@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+:root {
+  --raw-silk: #FAF5EB;
+  --silk-warm: #F4EBD9;
+  --sindoor: #8E1616;
+  --royal-maroon: #4A0404;
+  --burnished-gold: #C59B27;
+  --gold-light: #F6E29C;
+  --gold-deep: #8A6414;
+  --marigold: #E87A1E;
+  --lotus-emerald: #1E4D3B;
+  --ink-brown: #2A140B;
+
+  --foil-angle: 135deg;
+  --foil-shift: 50%;
+  --tilt-x: 0;
+  --tilt-y: 0;
+  --scroll-vel: 0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #160404;
+    color: var(--ink-brown);
+  }
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.font-devanagari {
+  font-family: 'Noto Serif Devanagari', Georgia, serif;
+}
+
+/* Safe area padding helpers */
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Subtle paper-grain SVG noise overlay (opacity: 0.04) */
+.paper-grain-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+  z-index: 5;
+}
+
+/* Dynamic Antique Burnished Gold Foil tied to gyroscope / scroll velocity */
+.gold-foil-text {
+  background: linear-gradient(
+    var(--foil-angle, 135deg),
+    #9B7315 0%,
+    #C59B27 25%,
+    #FFF1B8 var(--foil-shift, 50%),
+    #D4AF37 72%,
+    #8A6414 100%
+  );
+  background-size: 160% 160%;
+  background-position: var(--foil-shift, 50%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-foil-bg {
+  background: linear-gradient(
+    var(--foil-angle, 135deg),
+    #A97E1B 0%,
+    #D4AF37 30%,
+    #FAE8A4 var(--foil-shift, 50%),
+    #C59B27 72%,
+    #8A6414 100%
+  );
+  background-size: 180% 180%;
+  background-position: var(--foil-shift, 50%) 50%;
+}
+
+/* Velvet weave texture */
+.velvet-texture {
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(255, 220, 180, 0.06) 0%, transparent 45%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.16) 0px,
+      rgba(0, 0, 0, 0.02) 3px,
+      rgba(255, 255, 255, 0.03) 6px,
+      rgba(0, 0, 0, 0.14) 10px
+    );
+}
+
+/* 3D Card Flip utilities */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Custom sleek scrollbar inside the 9:16 stage */
+.darbar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.darbar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); opacity: 0.95; }
+  25% { transform: scaleY(1.08) scaleX(0.94) rotate(2deg); opacity: 1; }
+  50% { transform: scaleY(0.93) scaleX(1.04) rotate(-2deg); opacity: 0.9; }
+  75% { transform: scaleY(1.05) scaleX(0.97) rotate(1deg); opacity: 1; }
+}
+
+.animate-flame {
+  transform-origin: bottom center;
+  animation: flameFlicker 1.3s ease-in-out infinite;
+}
+
+@keyframes smokeRise {
+  0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+  20% { opacity: 0.35; }
+  60% { transform: translateY(-45px) translateX(8px) scale(1.25); opacity: 0.22; }
+  100% { transform: translateY(-90px) translateX(-6px) scale(1.6); opacity: 0; }
+}
+
+.animate-smoke {
+  animation: smokeRise 5.5s ease-out infinite;
+}
