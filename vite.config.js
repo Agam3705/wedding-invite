@@ -12,9 +12,6 @@ export default defineConfig({
           if (id.includes('node_modules/framer-motion') || id.includes('node_modules/gsap')) {
             return 'motion';
           }
-          if (id.includes('node_modules/html-to-image')) {
-            return 'export';
-          }
         },
       },
     },

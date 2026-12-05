@@ -21,18 +21,37 @@
 
 @layer base {
   html,
-  body,
-  #root {
-    height: 100%;
-    height: 100dvh;
+  body {
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    overscroll-behavior: none;
+    min-height: 100%;
+    overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     background-color: #160404;
     color: var(--ink-brown);
+  }
+
+  body.gate-locked {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  @media (max-width: 767px) {
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+    }
+  }
+
+  @media (min-width: 768px) {
+    html,
+    body,
+    #root {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
   }
 }
 

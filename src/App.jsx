@@ -36,6 +36,12 @@ export default function App() {
   const sectionRefs = useRef({});
   const { tilt, needsGyroPermission, requestGyroAccess, notifyScrollVelocity } = useRoyalShimmer();
 
+  // Lock body scroll only while Act 0 curtain gate is closed; unlock on mobile so scrolling hides URL bar
+  useEffect(() => {
+    document.body.classList.toggle('gate-locked', !isGateOpen);
+    return () => document.body.classList.remove('gate-locked');
+  }, [isGateOpen]);
+
   const handleToggleMute = () => {
     soundEngine.init();
     const muted = soundEngine.toggleMute();
@@ -52,15 +58,16 @@ export default function App() {
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
-  // Automatically sync bottom navigation tab as user scrolls between Acts I–IV
+  // Automatically sync bottom navigation tab on both mobile window scroll and desktop theatre scroll
   useEffect(() => {
     const container = scrollContainerRef.current;
-    if (!container || !isGateOpen) return;
+    if (!isGateOpen) return;
 
+    const isDesktop = window.matchMedia('(min-width: 768px)').matches;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
             const actNum = Number(entry.target.getAttribute('data-act'));
             if (actNum) {
               setCurrentAct((prev) => (prev !== actNum ? actNum : prev));
@@ -69,8 +76,8 @@ export default function App() {
         }
       },
       {
-        root: container,
-        threshold: [0.55],
+        root: isDesktop ? container : null,
+        threshold: [0.5],
       }
     );
 
@@ -82,24 +89,38 @@ export default function App() {
     return () => observer.disconnect();
   }, [isGateOpen]);
 
-  // Subtle gold-foil shimmer response to scroll velocity
+  // Gold-foil shimmer response to scroll velocity (desktop inner scroll + mobile window scroll)
   useEffect(() => {
     const container = scrollContainerRef.current;
-    if (!container) return;
-    let lastTop = container.scrollTop;
+    let lastDesktopTop = container ? container.scrollTop : 0;
+    let lastWindowY = window.scrollY;
     let lastTime = performance.now();
 
-    const onScroll = () => {
+    const onDesktopScroll = () => {
+      if (!container) return;
       const now = performance.now();
       const dt = Math.max(16, now - lastTime);
-      const velocity = ((container.scrollTop - lastTop) / dt) * 16;
-      lastTop = container.scrollTop;
+      const velocity = ((container.scrollTop - lastDesktopTop) / dt) * 16;
+      lastDesktopTop = container.scrollTop;
       lastTime = now;
       notifyScrollVelocity(velocity);
     };
 
-    container.addEventListener('scroll', onScroll, { passive: true });
-    return () => container.removeEventListener('scroll', onScroll);
+    const onWindowScroll = () => {
+      const now = performance.now();
+      const dt = Math.max(16, now - lastTime);
+      const velocity = ((window.scrollY - lastWindowY) / dt) * 16;
+      lastWindowY = window.scrollY;
+      lastTime = now;
+      notifyScrollVelocity(velocity);
+    };
+
+    if (container) container.addEventListener('scroll', onDesktopScroll, { passive: true });
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    return () => {
+      if (container) container.removeEventListener('scroll', onDesktopScroll);
+      window.removeEventListener('scroll', onWindowScroll);
+    };
   }, [notifyScrollVelocity]);
 
   const handlePetalBurst = (x, y) => {
@@ -119,20 +140,26 @@ export default function App() {
       isMuted={isMuted}
       onToggleMute={handleToggleMute}
     >
-      {/* Persistent 60fps Falling Petals Layer (visible once gate opens) */}
-      {isGateOpen && <PetalCanvas ref={petalRef} ambient={currentAct === 1} />}
+      {/* Persistent 60fps Falling Petals Layer (fixed to viewport on mobile, absolute on desktop stage) */}
+      {isGateOpen && (
+        <div className="pointer-events-none fixed md:absolute inset-0 z-10 flex justify-center">
+          <div className="relative w-full max-w-[430px] h-full">
+            <PetalCanvas ref={petalRef} ambient={currentAct === 1} />
+          </div>
+        </div>
+      )}
 
-      {/* Vertical Scroll-Snap 4-Act Stage (scrolling automatically updates the active nav tab) */}
+      {/* Vertical Scroll-Snap 4-Act Stage */}
       <div
         ref={scrollContainerRef}
-        className="h-full w-full overflow-y-auto snap-y snap-mandatory scroll-smooth darbar-scroll"
+        className="w-full md:h-full md:overflow-y-auto md:snap-y md:snap-mandatory scroll-smooth darbar-scroll"
       >
         <section
           ref={(el) => {
             sectionRefs.current[1] = el;
           }}
           data-act="1"
-          className="h-full w-full shrink-0 snap-start snap-always"
+          className="h-[calc(100dvh-108px)] md:h-full w-full shrink-0 md:snap-start md:snap-always scroll-mt-12"
         >
           <ActIJharokha
             tilt={tilt}
@@ -147,7 +174,7 @@ export default function App() {
             sectionRefs.current[2] = el;
           }}
           data-act="2"
-          className="h-full w-full shrink-0 snap-start snap-always"
+          className="h-[calc(100dvh-108px)] md:h-full w-full shrink-0 md:snap-start md:snap-always scroll-mt-12"
         >
           <Suspense fallback={<ActLoader />}>
             <ActIICeremoniesDeck onNextAct={() => scrollToAct(3)} />
@@ -159,7 +186,7 @@ export default function App() {
             sectionRefs.current[3] = el;
           }}
           data-act="3"
-          className="h-full w-full shrink-0 snap-start snap-always"
+          className="h-[calc(100dvh-108px)] md:h-full w-full shrink-0 md:snap-start md:snap-always scroll-mt-12"
         >
           <Suspense fallback={<ActLoader />}>
             <ActIIIBlessingsPond onNextAct={() => scrollToAct(4)} />
@@ -171,7 +198,7 @@ export default function App() {
             sectionRefs.current[4] = el;
           }}
           data-act="4"
-          className="h-full w-full shrink-0 snap-start snap-always"
+          className="h-[calc(100dvh-108px)] md:h-full w-full shrink-0 md:snap-start md:snap-always scroll-mt-12"
         >
           <Suspense fallback={<ActLoader />}>
             <ActIVRsvpPass onCelebration={handlePetalShower} />

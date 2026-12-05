@@ -278,7 +278,7 @@ export function ActIICeremoniesDeck({ onNextAct }) {
                         type="button"
                         onClick={handleToggleVinyl}
                         className="relative w-28 h-28 rounded-full flex items-center justify-center shadow-2xl cursor-pointer focus:outline-none"
-                        aria-label="Play 10-second Sangeet Anthem Preview"
+                        aria-label="Play 32-second Sangeet Wedding Track"
                       >
                         <svg viewBox="0 0 100 100" className="absolute -inset-2 w-[128px] h-[128px] -rotate-90 pointer-events-none">
                           <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(226,186,83,0.2)" strokeWidth="3" />
@@ -311,7 +311,7 @@ export function ActIICeremoniesDeck({ onNextAct }) {
                       </button>
                       <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#F6E29C]">
                         <Disc3 className="w-3.5 h-3.5" />
-                        {vinylPlaying ? 'Playing 10s Wedding Anthem…' : 'Tap Vinyl for 10s Anthem Preview'}
+                        {vinylPlaying ? 'Playing 32s Wedding Track…' : 'Tap Vinyl for 32s Sangeet Track'}
                       </span>
                       <p className="text-[11px] opacity-80 text-center max-w-[260px] leading-snug">
                         {active.description}

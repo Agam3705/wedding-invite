@@ -90,17 +90,22 @@ export function ActIJharokha({ tilt, onPetalBurst, onPetalShower, onNextAct }) {
           />
         </div>
 
-        <h2 className="font-display font-semibold text-[27px] leading-[1.08] text-[#4A0404] mt-2">
+        <h2 className="font-display font-semibold text-[26px] leading-[1.06] text-[#4A0404] mt-1.5">
           Sweety Singh
-          <span className="block italic text-base font-medium text-[#C59B27] my-0.5">
+          <span className="block italic text-[15px] font-medium text-[#C59B27] my-0.5">
             weds
           </span>
           Rattan Singh
         </h2>
 
-        <p className="mt-1 text-[10.5px] font-semibold tracking-[0.16em] uppercase text-[#1E4D3B]">
-          {WEDDING_INFO.dateDisplay} • {WEDDING_INFO.city}
-        </p>
+        <div className="mt-2 flex flex-col items-center gap-1">
+          <span className="px-3.5 py-1 rounded-full bg-[#1E4D3B] text-[#FAF5EB] border border-[#C59B27]/70 text-[11px] font-bold tracking-[0.15em] uppercase shadow-sm">
+            {WEDDING_INFO.dateDisplay}
+          </span>
+          <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-[#8E1616]">
+            {WEDDING_INFO.city}
+          </span>
+        </div>
       </motion.div>
 
       {/* Couple Story & Countdown */}
