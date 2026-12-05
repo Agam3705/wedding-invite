@@ -11,7 +11,7 @@ export const WEDDING_INFO = {
     family: 'The Singh Family',
     note: 'Your presence is our greatest blessing and truly means the world to us.',
   },
-  domain: 'https://sweety-weds-rattan.in',
+  domain: 'https://sweetysinghweddinginvite.vercel.app',
 };
 
 export const CEREMONIES = [
@@ -182,7 +182,7 @@ export function downloadCeremonyIcs(ceremony) {
     'VERSION:2.0',
     'PRODID:-//The Royal Darbar//Sweety & Rattan Wedding//EN',
     'BEGIN:VEVENT',
-    `UID:${ceremony.id}@sweety-weds-rattan.in`,
+    `UID:${ceremony.id}@sweetysinghweddinginvite.vercel.app`,
     `DTSTAMP:20261205T120000Z`,
     `DTSTART;TZID=Asia/Kolkata:${ceremony.calendarStart}`,
     `DTEND;TZID=Asia/Kolkata:${ceremony.calendarEnd}`,
