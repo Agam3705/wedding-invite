@@ -53,7 +53,7 @@ export function ActIJharokha({ tilt, onPetalBurst, onPetalShower, onNextAct }) {
   return (
     <div
       onClick={handleStageTap}
-      className="relative h-full w-full overflow-y-auto darbar-scroll px-5 py-3 flex flex-col items-center justify-between cursor-pointer"
+      className="relative h-full w-full overflow-hidden px-5 py-3 flex flex-col items-center justify-between cursor-pointer"
     >
       {/* Parallax Jharokha Arch Backdrop */}
       <div

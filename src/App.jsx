@@ -1,5 +1,4 @@
-import React, { Suspense, lazy, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { Suspense, lazy, useEffect, useRef, useState, useCallback } from 'react';
 import { TheatreStageLayout } from './components/TheatreStageLayout';
 import { Act0SealedGate } from './components/Act0SealedGate';
 import { ActIJharokha } from './components/ActIJharokha';
@@ -8,7 +7,6 @@ import { useRoyalShimmer } from './utils/deviceTilt';
 import { soundEngine } from './utils/soundEngine';
 import { haptics } from './utils/haptics';
 
-// Lazy-load Acts II–IV after Act 0 curtains open to keep initial load < 1.2 MB
 const ActIICeremoniesDeck = lazy(() =>
   import('./components/ActIICeremoniesDeck').then((m) => ({ default: m.ActIICeremoniesDeck }))
 );
@@ -34,7 +32,9 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
 
   const petalRef = useRef(null);
-  const { tilt, needsGyroPermission, requestGyroAccess } = useRoyalShimmer();
+  const scrollContainerRef = useRef(null);
+  const sectionRefs = useRef({});
+  const { tilt, needsGyroPermission, requestGyroAccess, notifyScrollVelocity } = useRoyalShimmer();
 
   const handleToggleMute = () => {
     soundEngine.init();
@@ -43,12 +43,64 @@ export default function App() {
     haptics.cardAction();
   };
 
-  const handleSelectAct = (actId) => {
-    if (actId === currentAct) return;
+  const scrollToAct = useCallback((actId) => {
+    const target = sectionRefs.current[actId];
+    if (!target) return;
     haptics.cardAction();
     soundEngine.playPaperRustle();
     setCurrentAct(actId);
-  };
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  // Automatically sync bottom navigation tab as user scrolls between Acts I–IV
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || !isGateOpen) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+            const actNum = Number(entry.target.getAttribute('data-act'));
+            if (actNum) {
+              setCurrentAct((prev) => (prev !== actNum ? actNum : prev));
+            }
+          }
+        }
+      },
+      {
+        root: container,
+        threshold: [0.55],
+      }
+    );
+
+    [1, 2, 3, 4].forEach((id) => {
+      const el = sectionRefs.current[id];
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [isGateOpen]);
+
+  // Subtle gold-foil shimmer response to scroll velocity
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    let lastTop = container.scrollTop;
+    let lastTime = performance.now();
+
+    const onScroll = () => {
+      const now = performance.now();
+      const dt = Math.max(16, now - lastTime);
+      const velocity = ((container.scrollTop - lastTop) / dt) * 16;
+      lastTop = container.scrollTop;
+      lastTime = now;
+      notifyScrollVelocity(velocity);
+    };
+
+    container.addEventListener('scroll', onScroll, { passive: true });
+    return () => container.removeEventListener('scroll', onScroll);
+  }, [notifyScrollVelocity]);
 
   const handlePetalBurst = (x, y) => {
     petalRef.current?.burstAt(x, y, 20);
@@ -63,78 +115,69 @@ export default function App() {
       tilt={tilt}
       isGateOpen={isGateOpen}
       currentAct={currentAct}
-      onSelectAct={handleSelectAct}
+      onSelectAct={scrollToAct}
       isMuted={isMuted}
       onToggleMute={handleToggleMute}
     >
       {/* Persistent 60fps Falling Petals Layer (visible once gate opens) */}
       {isGateOpen && <PetalCanvas ref={petalRef} ambient={currentAct === 1} />}
 
-      {/* Act I–IV Theatrical Transitions */}
-      <AnimatePresence mode="wait">
-        {currentAct === 1 && (
-          <motion.section
-            key="act-1"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35 }}
-            className="h-full w-full"
-          >
-            <ActIJharokha
-              tilt={tilt}
-              onPetalBurst={handlePetalBurst}
-              onPetalShower={handlePetalShower}
-              onNextAct={() => handleSelectAct(2)}
-            />
-          </motion.section>
-        )}
+      {/* Vertical Scroll-Snap 4-Act Stage (scrolling automatically updates the active nav tab) */}
+      <div
+        ref={scrollContainerRef}
+        className="h-full w-full overflow-y-auto snap-y snap-mandatory scroll-smooth darbar-scroll"
+      >
+        <section
+          ref={(el) => {
+            sectionRefs.current[1] = el;
+          }}
+          data-act="1"
+          className="h-full w-full shrink-0 snap-start snap-always"
+        >
+          <ActIJharokha
+            tilt={tilt}
+            onPetalBurst={handlePetalBurst}
+            onPetalShower={handlePetalShower}
+            onNextAct={() => scrollToAct(2)}
+          />
+        </section>
 
-        {currentAct === 2 && (
-          <motion.section
-            key="act-2"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.3 }}
-            className="h-full w-full"
-          >
-            <Suspense fallback={<ActLoader />}>
-              <ActIICeremoniesDeck onNextAct={() => handleSelectAct(3)} />
-            </Suspense>
-          </motion.section>
-        )}
+        <section
+          ref={(el) => {
+            sectionRefs.current[2] = el;
+          }}
+          data-act="2"
+          className="h-full w-full shrink-0 snap-start snap-always"
+        >
+          <Suspense fallback={<ActLoader />}>
+            <ActIICeremoniesDeck onNextAct={() => scrollToAct(3)} />
+          </Suspense>
+        </section>
 
-        {currentAct === 3 && (
-          <motion.section
-            key="act-3"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.3 }}
-            className="h-full w-full"
-          >
-            <Suspense fallback={<ActLoader />}>
-              <ActIIIBlessingsPond onNextAct={() => handleSelectAct(4)} />
-            </Suspense>
-          </motion.section>
-        )}
+        <section
+          ref={(el) => {
+            sectionRefs.current[3] = el;
+          }}
+          data-act="3"
+          className="h-full w-full shrink-0 snap-start snap-always"
+        >
+          <Suspense fallback={<ActLoader />}>
+            <ActIIIBlessingsPond onNextAct={() => scrollToAct(4)} />
+          </Suspense>
+        </section>
 
-        {currentAct === 4 && (
-          <motion.section
-            key="act-4"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.3 }}
-            className="h-full w-full"
-          >
-            <Suspense fallback={<ActLoader />}>
-              <ActIVRsvpPass onCelebration={handlePetalShower} />
-            </Suspense>
-          </motion.section>
-        )}
-      </AnimatePresence>
+        <section
+          ref={(el) => {
+            sectionRefs.current[4] = el;
+          }}
+          data-act="4"
+          className="h-full w-full shrink-0 snap-start snap-always"
+        >
+          <Suspense fallback={<ActLoader />}>
+            <ActIVRsvpPass onCelebration={handlePetalShower} />
+          </Suspense>
+        </section>
+      </div>
 
       {/* Act 0: The Sealed Royal Envelope (Pre-Entry Gate) */}
       {!isGateOpen && (

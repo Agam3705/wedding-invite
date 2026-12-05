@@ -183,7 +183,7 @@ export function ActIICeremoniesDeck({ onNextAct }) {
               if (info.offset.x < -55) selectCard(activeIndex + 1);
               else if (info.offset.x > 55) selectCard(activeIndex - 1);
             }}
-            className="relative w-full h-full max-h-[455px] preserve-3d cursor-grab active:cursor-grabbing"
+            className="relative w-full h-full max-h-[455px] preserve-3d cursor-grab active:cursor-grabbing touch-pan-y"
           >
             {/* 3D Flip Container */}
             <motion.div

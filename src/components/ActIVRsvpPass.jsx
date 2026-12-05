@@ -45,7 +45,7 @@ export function ActIVRsvpPass({ onCelebration }) {
   };
 
   return (
-    <div className="h-full w-full overflow-y-auto darbar-scroll px-4 py-3 flex flex-col justify-start gap-3.5">
+    <div className="h-full w-full overflow-hidden px-4 py-3 flex flex-col justify-start gap-3.5">
       <div>
         <p className="text-[10px] uppercase tracking-[0.24em] text-[#8E1616] font-bold">
           Act IV • All-Events Hospitality
